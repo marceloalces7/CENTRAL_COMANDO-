@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Central de Comando PROJECT FENIX">
+
+  <title>PROJECT FENIX</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+  <header class="top-panel">
+    <div class="brand">
+      <span class="status-light"></span>
+      <h1>PROJECT FENIX</h1>
+    </div>
+
+    <div class="protocol">
+      <p>PROTOCOLO GUARDIANS 🔴🔴🔴</p>
+      <p>Cooperador: FENIX</p>
+      <p>Force space: Guardian N:11/11</p>
+    </div>
+
+    <div class="system-status">
+      <span id="connection-status">SISTEMA: INICIANDO</span>
+      <span id="network-status">REDE: VERIFICANDO</span>
+      <span id="latency">LATÊNCIA: --</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <section class="dashboard">
+      <h2>PAINEL DE INTEGRIDADE</h2>
+
+      <div class="data-grid">
+        <div class="data-card">
+          <span>CONEXÃO</span>
+          <strong id="api-status">DESCONECTADO</strong>
+        </div>
+
+        <div class="data-card">
+          <span>CLIMA</span>
+          <strong id="weather-status">INDISPONÍVEL</strong>
+        </div>
+
+        <div class="data-card">
+          <span>BATIMENTOS</span>
+          <strong id="heart-rate">-- BPM</strong>
+        </div>
+
+        <div class="data-card">
+          <span>OXIGENAÇÃO</span>
+          <strong id="oxygen-level">-- %</strong>
+        </div>
+
+        <div class="data-card">
+          <span>OPERAÇÃO</span>
+          <strong id="operation-code">FENIX-001</strong>
+        </div>
+
+        <div class="data-card">
+          <span>STATUS</span>
+          <strong id="system-state">AGUARDANDO</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="command-center">
+
+      <div class="core-container" id="fenix-core">
+        <div class="core-ring"></div>
+        <div class="core-ring ring-two"></div>
+        <div class="core">
+          <span>FENIX</span>
+          <small id="core-status">EM REPOUSO</small>
+        </div>
+      </div>
+
+      <div class="assistant-output" id="assistant-output" aria-live="polite">
+        PROJECT FENIX ONLINE. AGUARDANDO COMANDO.
+      </div>
+
+      <div class="command-input">
+        <input
+          type="text"
+          id="command-input"
+          placeholder="Digite seu comando..."
+          autocomplete="off"
+        >
+
+        <button id="send-command" type="button">
+          ENVIAR
+        </button>
+      </div>
+
+      <div class="control-buttons">
+        <button id="voice-button" type="button">VOZ</button>
+        <button id="camera-button" type="button">CÂMERA</button>
+        <button id="clear-button" type="button">LIMPAR</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>PROJECT FENIX — CENTRAL DE COMANDO</p>
+    <p id="footer-status">AGUARDANDO CONEXÃO COM O SERVIDOR</p>
+  </footer>
+
+  <script src="./js/matrix.js"></script>
+  <script src="./js/smoke-audio.js"></script>
+  <script src="./js/app.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => {
+            console.error("Falha ao registrar Service Worker:", error);
+          });
+      });
+    }
+  </script>
+
+</body>
+</html>
