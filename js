@@ -117,3 +117,77 @@
   el.localStatus.textContent = navigator.onLine ? 'CONECTADO' : 'OFFLINE';
   console.info('PROJECT FENIX PWA inicializado.');
 })();
+
+
+
+(() => {
+    "use strict";
+    const canvas = document.getElementById("matrixRain");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const characters = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>/{}[]";
+    const fontSize = 17;
+    let columns = 0, drops = [], speeds = [], animationFrame;
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        columns = Math.ceil(width / fontSize);
+        drops = [];
+        speeds = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -80;
+            speeds[i] = 0.35 + Math.random() * 1.1;
+        }
+    }
+
+    function draw() {
+        ctx.fillStyle = "rgba(5, 0, 0, 0.085)";
+        ctx.fillRect(0, 0, width, height);
+        ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < columns; i++) {
+            const character = characters.charAt(Math.floor(Math.random() * characters.length));
+            const x = i * fontSize;
+            const y = drops[i] * fontSize;
+            const randomColor = Math.random();
+            if (randomColor > 0.97) {
+                ctx.fillStyle = "#ffb3b3";
+                ctx.shadowColor = "#ff3333";
+                ctx.shadowBlur = 14;
+            } else if (randomColor > 0.65) {
+                ctx.fillStyle = "#ff1e1e";
+                ctx.shadowColor = "#ff0000";
+                ctx.shadowBlur = 8;
+            } else {
+                ctx.fillStyle = "rgba(190, 0, 0, 0.85)";
+                ctx.shadowBlur = 2;
+            }
+            ctx.fillText(character, x, y);
+            ctx.shadowBlur = 0;
+            if (y > height && Math.random() > 0.975) {
+                drops[i] = Math.random() * -30;
+                speeds[i] = 0.35 + Math.random() * 1.1;
+            }
+            drops[i] += speeds[i];
+        }
+        animationFrame = requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancelAnimationFrame(animationFrame);
+        else {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = requestAnimationFrame(draw);
+        }
+    });
+    resize();
+    draw();
+})();
