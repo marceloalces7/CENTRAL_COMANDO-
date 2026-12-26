@@ -1,135 +1,177 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="Central de Comando PROJECT FENIX">
-
-  <title>PROJECT FENIX</title>
-
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PROJECT FENIX — GUARDIANS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/fenix-icon.svg" />
+  <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-
 <body>
+  <canvas id="matrixRain" aria-hidden="true"></canvas>
 
-  <header class="top-panel">
+  <header class="topbar">
     <div class="brand">
-      <span class="status-light"></span>
-      <h1>PROJECT FENIX</h1>
+      <div class="brand-mark">F</div>
+      <div>
+        <h1>PROJECT FENIX</h1>
+        <p>PROTOCOLO GUARDIANS</p>
+      </div>
     </div>
-
-    <div class="protocol">
-      <p>PROTOCOLO GUARDIANS 🔴🔴🔴</p>
-      <p>Cooperador: FENIX</p>
-      <p>Force space: Guardian N:11/11</p>
-    </div>
-
-    <div class="system-status">
-      <span id="connection-status">SISTEMA: INICIANDO</span>
-      <span id="network-status">REDE: VERIFICANDO</span>
-      <span id="latency">LATÊNCIA: --</span>
+    <div class="top-actions">
+      <div class="connection">
+        <i id="statusDot"></i>
+        <span id="status">API OFFLINE</span>
+      </div>
+      <button id="btnInstall" class="install-btn" hidden>＋ INSTALAR APP</button>
+      <button id="btnSettings" class="icon-btn" title="Configurações">⚙</button>
     </div>
   </header>
 
-  <main class="main-container">
-
-    <section class="dashboard">
-      <h2>PAINEL DE INTEGRIDADE</h2>
-
-      <div class="data-grid">
-        <div class="data-card">
-          <span>CONEXÃO</span>
-          <strong id="api-status">DESCONECTADO</strong>
+  <main class="dashboard">
+    <!-- PAINEL DE INTEGRIDADE -->
+    <section class="panel status-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">PAINEL DE INTEGRIDADE</span>
+          <h2>STATUS DO SISTEMA</h2>
         </div>
+        <span class="live-tag"><i></i>LIVE</span>
+      </div>
 
-        <div class="data-card">
-          <span>CLIMA</span>
-          <strong id="weather-status">INDISPONÍVEL</strong>
+      <div class="protocol">
+        <div class="protocol-title">GUARDIANS <span>🔴🔴🔴</span></div>
+        <div class="protocol-meta">
+          <span>Cooperador: <b>FENIX</b></span>
+          <span>Force space: <b>Guardian N:11/11</b></span>
         </div>
+      </div>
 
-        <div class="data-card">
-          <span>BATIMENTOS</span>
-          <strong id="heart-rate">-- BPM</strong>
+      <div class="metrics-grid">
+        <div class="metric">
+          <span class="metric-label">CONEXÃO</span>
+          <strong id="networkValue">OFFLINE</strong>
+          <small id="networkDetail">Aguardando conexão</small>
         </div>
+        <div class="metric">
+          <span class="metric-label">LATÊNCIA</span>
+          <strong id="latencyValue">—</strong>
+          <small>Servidor remoto</small>
+        </div>
+        <div class="metric">
+          <span class="metric-label">CLIMA / RELÓGIO</span>
+          <strong class="code-value" id="clock">00:00:00</strong>
+          <small id="localStatus">CONECTADO</small>
+        </div>
+      </div>
 
-        <div class="data-card">
-          <span>OXIGENAÇÃO</span>
-          <strong id="oxygen-level">-- %</strong>
-        </div>
-
-        <div class="data-card">
-          <span>OPERAÇÃO</span>
-          <strong id="operation-code">FENIX-001</strong>
-        </div>
-
-        <div class="data-card">
-          <span>STATUS</span>
-          <strong id="system-state">AGUARDANDO</strong>
-        </div>
+      <div class="panel-foot">
+        <span>SISTEMA: <b>INICIANDO REDE</b></span>
+        <span><i class="tiny-dot"></i>PROJECT FENIX ONLINE</span>
       </div>
     </section>
 
-    <section class="command-center">
+    <!-- NÚCLEO / CÂMERA -->
+    <section class="panel core-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">NÚCLEO FENIX</span>
+          <h2>ASSISTENTE AUTÔNOMO</h2>
+        </div>
+        <span class="core-state" id="coreState">EM ESPERA</span>
+      </div>
 
-      <div class="core-container" id="fenix-core">
-        <div class="core-ring"></div>
-        <div class="core-ring ring-two"></div>
-        <div class="core">
-          <span>FENIX</span>
-          <small id="core-status">EM REPOUSO</small>
+      <div class="core-stage">
+        <div class="core-orb" id="videoSmokeContainer" data-processing="false" data-speaking="false">
+          <div class="orb-ring ring-one"></div>
+          <div class="orb-ring ring-two"></div>
+          <div class="smoke-layer smoke-back smoke-back-1"></div>
+          <div class="smoke-layer smoke-back smoke-back-2"></div>
+          <div class="smoke-layer smoke-back smoke-back-3"></div>
+          <div class="smoke-layer smoke-back smoke-back-4"></div>
+          <div class="smoke-layer smoke-front smoke-front-1"></div>
+          <div class="smoke-layer smoke-front smoke-front-2"></div>
+          <div class="smoke-core"></div>
+          <div class="orb-center">
+            <span class="orb-symbol">F</span>
+            <span class="orb-caption" id="smokeStatus">AGENTE EM ESPERA</span>
+          </div>
         </div>
       </div>
 
-      <div class="assistant-output" id="assistant-output" aria-live="polite">
-        PROJECT FENIX ONLINE. AGUARDANDO COMANDO.
+      <p class="core-description" id="coreDescription">Núcleo pronto. Aguardando comunicação com o modelo.</p>
+
+      <div class="core-controls">
+        <button id="btnCam" class="control-btn">◎ <span>CÂMERA / MIC</span></button>
+        <button id="btnStop" class="control-btn">■ <span>PARAR VOZ</span></button>
       </div>
-
-      <div class="command-input">
-        <input
-          type="text"
-          id="command-input"
-          placeholder="Digite seu comando..."
-          autocomplete="off"
-        >
-
-        <button id="send-command" type="button">
-          ENVIAR
-        </button>
-      </div>
-
-      <div class="control-buttons">
-        <button id="voice-button" type="button">VOZ</button>
-        <button id="camera-button" type="button">CÂMERA</button>
-        <button id="clear-button" type="button">LIMPAR</button>
-      </div>
-
+      <div class="device-info" id="deviceInfo">DISPOSITIVOS DESCONECTADOS</div>
     </section>
 
+    <!-- TERMINAL / CHAT -->
+    <section class="panel terminal-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">CANAL SEGURO</span>
+          <h2>TERMINAL DE COMANDO</h2>
+        </div>
+        <span class="terminal-indicator">ENCRYPTED</span>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="message system-message">
+          <span class="message-label">SISTEMA</span>
+          <div>PROJECT FENIX ONLINE. AGUARDANDO COMANDO.</div>
+        </div>
+      </div>
+
+      <form class="chat-form" id="chatForm">
+        <input id="msgInput" type="text" placeholder="Digite seu comando..." autocomplete="off" />
+        <button id="btnSend" class="send-btn" type="submit">ENVIAR</button>
+        <button id="btnVoice" class="control-btn" type="button">◉ <span>FALAR</span></button>
+      </form>
+    </section>
+
+    <!-- EXECUTOR PYTHON -->
+    <section class="panel executor-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">TAREFA REMOTA</span>
+          <h2>EXECUTOR PYTHON</h2>
+        </div>
+      </div>
+
+      <textarea id="codeInput" placeholder="print('Olá, Fênix')"></textarea>
+      <button id="btnRun" class="run-btn" type="button">EXECUTAR NO SERVIDOR ↗</button>
+      <pre id="codeOut">Aguardando execução...</pre>
+    </section>
   </main>
 
-  <footer>
-    <p>PROJECT FENIX — CENTRAL DE COMANDO</p>
-    <p id="footer-status">AGUARDANDO CONEXÃO COM O SERVIDOR</p>
+  <footer class="footer">
+    <span>PROJECT FENIX — <b>CENTRAL DE COMANDO</b></span>
+    <span>GUARDIANS // FENIX</span>
   </footer>
 
-  <script src="./js/matrix.js"></script>
-  <script src="./js/smoke-audio.js"></script>
-  <script src="./js/app.js"></script>
+  <!-- MODAL DE CONFIGURAÇÕES -->
+  <dialog class="settings-dialog" id="settingsDialog">
+    <h2>CONFIGURAÇÕES</h2>
+    <p>Informe a URL pública do backend (ex.: <code>https://seu-app.onrender.com</code>).</p>
+    <label for="apiUrl">URL DO BACKEND</label>
+    <input id="apiUrl" type="url" placeholder="https://..." />
+    <div id="settingsFeedback"></div>
+    <div class="dialog-actions">
+      <button id="btnTest" class="control-btn" type="button">TESTAR</button>
+      <button id="btnSaveApi" class="send-btn" type="button">SALVAR</button>
+    </div>
+  </dialog>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => {
-            console.error("Falha ao registrar Service Worker:", error);
-          });
-      });
-    }
-  </script>
+  <!-- CÂMERA OCULTA USADA PELO APP -->
+  <video id="videoPreview" playsinline muted hidden></video>
 
+  <!-- SCRIPTS -->
+  <script src="./assets/js/matrix.js"></script>
+  <script src="./assets/js/smoke-audio.js"></script>
+  <script src="./assets/js/app.js"></script>
 </body>
 </html>
