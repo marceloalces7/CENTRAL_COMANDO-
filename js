@@ -191,3 +191,84 @@
     resize();
     draw();
 })();
+
+
+
+
+(() => {
+    "use strict";
+    const container = document.getElementById("videoSmokeContainer");
+    const label = document.getElementById("smokeStatus");
+    if (!container || !label) return;
+
+    let audioContext = null, analyser = null, microphoneSource = null, microphoneData = null;
+    let speaking = false, ttsPulse = 0, microphoneLevel = 0, currentIntensity = 0.28;
+    const baseIntensity = 0.28;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+    function setSpeaking(value) {
+        speaking = Boolean(value);
+        container.dataset.speaking = String(speaking);
+        label.textContent = speaking ? "AGENTE FALANDO" : "AGENTE EM ESPERA";
+    }
+
+    function pulse(level = 1) {
+        ttsPulse = Math.max(ttsPulse, clamp(Number(level) || 0, 0, 1));
+    }
+
+    async function attachMicStream(stream) {
+        if (!stream || !stream.getAudioTracks().length) throw new Error("O stream não possui áudio.");
+        try {
+            if (!audioContext) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) throw new Error("AudioContext não suportado.");
+                audioContext = new AudioContextClass();
+            }
+            if (audioContext.state === "suspended") await audioContext.resume();
+            if (microphoneSource) {
+                try { microphoneSource.disconnect(); } catch (_) {}
+            }
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.75;
+            microphoneData = new Uint8Array(analyser.frequencyBinCount);
+            microphoneSource = audioContext.createMediaStreamSource(stream);
+            microphoneSource.connect(analyser);
+            return true;
+        } catch (error) {
+            console.error("SmokeAudioFX:", error);
+            throw error;
+        }
+    }
+
+    function getMicrophoneLevel() {
+        if (!analyser || !microphoneData) return 0;
+        analyser.getByteFrequencyData(microphoneData);
+        let total = 0;
+        for (let i = 0; i < microphoneData.length; i++) total += microphoneData[i];
+        return clamp((total / microphoneData.length / 255) * 2.8, 0, 1);
+    }
+
+    function animate() {
+        const micLevel = getMicrophoneLevel();
+        microphoneLevel += (micLevel - microphoneLevel) * 0.18;
+        const speechActive = Boolean(window.speechSynthesis && window.speechSynthesis.speaking);
+        const audioActive = speaking || speechActive || microphoneLevel > 0.06;
+        const combinedLevel = Math.max(microphoneLevel, ttsPulse, speechActive ? 0.25 : 0);
+        const targetIntensity = audioActive ? 0.42 + combinedLevel * 0.55 : baseIntensity;
+        currentIntensity += (targetIntensity - currentIntensity) * 0.12;
+        currentIntensity = clamp(currentIntensity, baseIntensity, 0.95);
+        const speed = audioActive ? 8 - combinedLevel * 4 : 12;
+        const scale = audioActive ? 1.15 + combinedLevel * 0.45 : 1;
+        container.style.setProperty("--smoke-intensity", currentIntensity.toFixed(3));
+        container.style.setProperty("--smoke-speed", speed.toFixed(2) + "s");
+        container.style.setProperty("--smoke-scale", scale.toFixed(2));
+        ttsPulse *= 0.91;
+        if (ttsPulse < 0.01) ttsPulse = 0;
+        requestAnimationFrame(animate);
+    }
+
+    window.SmokeAudioFX = { setSpeaking, pulse, attachMicStream };
+    setSpeaking(false);
+    animate();
+})();
